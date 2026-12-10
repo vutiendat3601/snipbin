@@ -1,0 +1,3 @@
+## Problem Statement
+- Design a service where a user submits a block of plain text — an error log, a configuration file, or a code snippet — and receives a short link (pb.example/a7x3kLm) that anyone can open to read that text later, optionally with an expiration time. Users can also propose a custom alias for their link if it is not already taken, and owners or moderators can delete a paste early.
+- In scope: creating a paste with an optional time-to-live (TTL) and optional custom alias, minting a short unique key, storing and serving the text body at high read volume, and expiring and reclaiming past-due pastes. Out of scope: user accounts and authentication, editing or versioning an existing paste, client-side syntax highlighting, and full-text search across pastes.
