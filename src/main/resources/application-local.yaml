@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/snipbin
+    username: snipbin
+    password: snipbin
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+application:
+  objectStorage:
+    s3Bucket: vutiendat3601-snipbin

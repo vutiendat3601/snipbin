@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: "postgres:18-trixie"
+    environment:
+      POSTGRES_USER: snipbin
+      POSTGRES_PASSWORD: snipbin
+      POSTGRES_DB: snipbin
+    ports:
+      - "5432:5432"
+    networks:
+      - default
+
+  redis:
+    image: "redis:8.6-trixie"
+    ports:
+      - "6379:6379"
+    networks:
+      - default
+
+  localstack:
+    image: "localstack/localstack:2026"
+    ports:
+      - "4566:4566" # LocalStack Gateway
+      # - "510-4559:4510-4559" # external services port range
+      # - "43:443" # LocalStack HTTPS Gateway
+    env_file:
+      - "./docker/.env"
+    # environment:
+      # Activate LocalStack for AWS: https://docs.localstack.cloud/getting-started/auth-token/
+      # - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN:?}
+      # LocalStack configuration: https://docs.localstack.cloud/references/configuration/
+      # - DEBUG=${DEBUG:-0}
+      # - PERSISTENCE=${PERSISTENCE:-0}
+    volumes:
+      - "./docker/create-bucket.sh:/etc/localstack/init/ready.d/create-bucket.sh"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "localstack:/var/lib/localstack"
+
+networks:
+  default:
+    name: snipbin-net
+volumes:
+  localstack:

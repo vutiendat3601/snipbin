@@ -1,0 +1,34 @@
+package vn.io.vutiendat3601.snipbin.controller;
+
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import jakarta.validation.Valid;
+import java.net.URI;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import vn.io.vutiendat3601.snipbin.model.request.CreatePasteRequest;
+import vn.io.vutiendat3601.snipbin.model.response.CreatePasteResponse;
+import vn.io.vutiendat3601.snipbin.paste.PasteService;
+
+@RequiredArgsConstructor
+@RequestMapping("v1/pastes")
+@RestController
+public class PasteController {
+  private final PasteService pasteService;
+
+  @ApiResponses({
+    @ApiResponse(responseCode = "200", description = "Paste was created successfully."),
+    @ApiResponse(responseCode = "409", description = "Alias was already taken.")
+  })
+  @PostMapping
+  public ResponseEntity<CreatePasteResponse> createPaste(
+      @Valid @RequestBody CreatePasteRequest createPasteRequest) {
+    var createPasteReponse = pasteService.createPaste(createPasteRequest);
+    return ResponseEntity.created(URI.create("/v1/pastes/" + createPasteReponse.key()))
+        .body(createPasteReponse);
+  }
+}

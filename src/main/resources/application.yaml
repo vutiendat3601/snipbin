@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: snipbin
+springdoc:
+  api-docs:
+    enabled: false
+    path: /apidocs
+  swagger-ui:
+    enabled: false
+    path: /apidocs.html
+
+application:
+  type: KEY_GENERATOR

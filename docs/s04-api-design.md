@@ -3,11 +3,11 @@
 ### **1. Create a Paste**
 **Endpoint:** `POST /v1/pastes`
 #### Request
-```json
+```text/plain
 {
   "body": "Hello world from snipbin application!",
   "ttlSeconds": 86400,
-  "alias": "hello-word"
+  "alias": "hello-word" | null
 }
 ```
 
@@ -15,10 +15,9 @@
 
 **`201 Created` - Paste created successfully**
 
-```json
+```text/plain
 {
-  "key": "abcdefg",
-  "alias": "hello-word",
+  "key": "abcdefg", | alias
   "url": "https://snipbin.io.vn/abcdefg",
   "expiresAt": "2026-12-10T20:00:00Z"
 }
