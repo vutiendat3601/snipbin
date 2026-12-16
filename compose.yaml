@@ -1,4 +1,13 @@
 services:
+  nginx:
+    image: "nginx:1.30.9-trixie-perl"
+    ports:
+      - "80:80"
+    networks:
+      - default
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf
+    
   postgres:
     image: "postgres:18-trixie"
     environment:
@@ -32,7 +41,7 @@ services:
       # - DEBUG=${DEBUG:-0}
       # - PERSISTENCE=${PERSISTENCE:-0}
     volumes:
-      - "./docker/create-bucket.sh:/etc/localstack/init/ready.d/create-bucket.sh"
+      - "./docker/localstack-create-bucket.sh:/etc/localstack/init/ready.d/localstack-create-bucket.sh"
       - "/var/run/docker.sock:/var/run/docker.sock"
       - "localstack:/var/lib/localstack"
 

@@ -5,6 +5,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import java.net.URI;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,7 +26,7 @@ public class PasteController {
   private final PasteService pasteService;
 
   @ApiResponses({
-    @ApiResponse(responseCode = "200", description = "Paste was created successfully."),
+    @ApiResponse(responseCode = "201", description = "Paste was created successfully."),
     @ApiResponse(responseCode = "409", description = "Alias was already taken.")
   })
   @PostMapping
@@ -43,5 +45,17 @@ public class PasteController {
   public ResponseEntity<PasteResponse> getPaste(@PathVariable("key") String key) {
     var pasteResponse = pasteService.getPaste(key);
     return ResponseEntity.ok(pasteResponse);
+  }
+
+  @ApiResponses({
+    @ApiResponse(responseCode = "200", description = "Get Paste successfully."),
+    @ApiResponse(responseCode = "404", description = "Paste is not found.")
+  })
+  @GetMapping(path = "raw/{key}", produces = MediaType.TEXT_PLAIN_VALUE)
+  public ResponseEntity<String> getRawPaste(@PathVariable("key") String key) {
+    var rawPaste = pasteService.getRawPaste(key);
+    var responseHeaders = new HttpHeaders();
+    responseHeaders.add(HttpHeaders.CACHE_CONTROL, "public, max-age=" + rawPaste.ttlSeconds());
+    return ResponseEntity.ok().headers(responseHeaders).body(rawPaste.body());
   }
 }

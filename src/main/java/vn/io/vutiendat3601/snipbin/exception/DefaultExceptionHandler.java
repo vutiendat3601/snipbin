@@ -11,13 +11,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class DefaultExceptionHandler {
   @ExceptionHandler(ConflictException.class)
   public ResponseEntity<?> handleConflictException(ConflictException e) {
-    log.error("Handled ConflictException: {}", e.getMessage());
+    log.warn("Handled ConflictException: {}", e.getMessage());
     return ResponseEntity.status(HttpStatus.CONFLICT).build();
   }
 
   @ExceptionHandler({PasteNotFoundException.class})
   public ResponseEntity<?> handleNotFoundException(RuntimeException e) {
-    log.error("Handled [NotFoundException]: {}", e.getMessage());
+    log.warn("Handled <NotFoundException>: {}", e.getMessage());
     return ResponseEntity.notFound().build();
   }
 }

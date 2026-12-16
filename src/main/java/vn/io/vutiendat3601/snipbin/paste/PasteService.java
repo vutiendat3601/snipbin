@@ -1,5 +1,6 @@
 package vn.io.vutiendat3601.snipbin.paste;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.io.vutiendat3601.snipbin.exception.ConflictException;
 import vn.io.vutiendat3601.snipbin.exception.PasteNotFoundException;
+import vn.io.vutiendat3601.snipbin.model.RawPaste;
 import vn.io.vutiendat3601.snipbin.model.request.CreatePasteRequest;
 import vn.io.vutiendat3601.snipbin.model.response.CreatePasteResponse;
 import vn.io.vutiendat3601.snipbin.model.response.PasteResponse;
@@ -25,6 +27,9 @@ public class PasteService {
 
   @Value("${application.publicServerUrl}")
   private String publicServerUrl;
+
+  @Value("${application.cdnServerUrl}")
+  private String cdnServerUrl;
 
   @Transactional
   public CreatePasteResponse createPaste(CreatePasteRequest createPasteRequest) {
@@ -67,13 +72,29 @@ public class PasteService {
     return new PasteResponse(key, url, rawUrl, paste.getExpiresAt());
   }
 
+  public RawPaste getRawPaste(String key) {
+    var paste =
+        pasteRepository
+            .findByKey(key)
+            .orElseThrow(
+                () -> new PasteNotFoundException("Paste not found [key=%s]".formatted(key)));
+    var value = pasteBodyStorage.getValue(paste.getBodyObjectKey());
+    var now = Instant.now();
+    var ttlSeconds = Duration.between(now, paste.getExpiresAt()).toSeconds();
+    if (ttlSeconds <= 0) {
+      throw new PasteNotFoundException("Paste not found [key=%s]".formatted(key));
+    }
+
+    return new RawPaste(key, value, paste.getExpiresAt(), ttlSeconds);
+  }
+
   /* #: Helper */
   private String getUrl(String key) {
     return publicServerUrl + "/pastes/" + key;
   }
 
   private String getRawUrl(String key) {
-    return publicServerUrl + "/raw/" + key;
+    return cdnServerUrl + "/pastes/" + key;
   }
 
   /* # Helper */

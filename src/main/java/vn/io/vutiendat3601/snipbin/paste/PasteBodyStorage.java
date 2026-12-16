@@ -1,13 +1,23 @@
 package vn.io.vutiendat3601.snipbin.paste;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import software.amazon.awssdk.awscore.exception.AwsServiceException;
+import software.amazon.awssdk.core.exception.SdkClientException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.InvalidObjectStateException;
+import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class PasteBodyStorage {
@@ -17,30 +27,52 @@ public class PasteBodyStorage {
   private String s3Bucket;
 
   public String resolveBodyObjectKey(String pasteKey, Integer ttlSeconds) {
-    var objectBodyKey = "paste/" + pasteKey;
+    var bodyObjectKey = "paste/" + pasteKey;
     if (ttlSeconds == null) {
-      objectBodyKey = "paste/ttl-none/" + pasteKey;
+      bodyObjectKey = "paste/ttl-none/" + pasteKey;
     } else if (ttlSeconds <= 3_600) { // 1 hour
-      objectBodyKey = "paste/ttl-1hour/" + pasteKey;
+      bodyObjectKey = "paste/ttl-1hour/" + pasteKey;
     } else if (ttlSeconds <= 86_400) { // 1 day
-      objectBodyKey = "paste/ttl-1day/" + pasteKey;
+      bodyObjectKey = "paste/ttl-1day/" + pasteKey;
     } else if (ttlSeconds <= 2_592_000) { // 1 month
-      objectBodyKey = "paste/ttl-1month/" + pasteKey;
+      bodyObjectKey = "paste/ttl-1month/" + pasteKey;
     } else if (ttlSeconds <= 7_776_000) { // 1 quater
-      objectBodyKey = "paste/ttl-1quater/" + pasteKey;
+      bodyObjectKey = "paste/ttl-1quater/" + pasteKey;
     } else if (ttlSeconds <= 31_104_000) { // 1 year
-      objectBodyKey = "paste/ttl-1year/" + pasteKey;
+      bodyObjectKey = "paste/ttl-1year/" + pasteKey;
     }
-    return objectBodyKey;
+    log.debug("Resolved body object key [bodyObjectKey={}]", bodyObjectKey);
+    return bodyObjectKey;
   }
 
-  public void save(String objectBodyKey, String body) {
+  public void save(String bodyObjectKey, String body) {
     var putObjectRequest =
         PutObjectRequest.builder()
             .bucket(s3Bucket)
-            .key(objectBodyKey)
+            .key(bodyObjectKey)
             .contentType(MediaType.TEXT_PLAIN_VALUE)
             .build();
     s3Client.putObject(putObjectRequest, RequestBody.fromString(body));
+  }
+
+  public String getValue(String bodyObjectKey) {
+    var getObjectRequest = GetObjectRequest.builder().bucket(s3Bucket).key(bodyObjectKey).build();
+    var value = (String) null;
+    try (var responseInputStream = s3Client.getObject(getObjectRequest)) {
+      value = new String(responseInputStream.readAllBytes(), StandardCharsets.UTF_8);
+    } catch (NoSuchKeyException e) {
+      log.error("Error happened when get Paste value from object storage.", e);
+    } catch (InvalidObjectStateException e) {
+      log.error("Error happened when get Paste value from object storage.", e);
+    } catch (S3Exception e) {
+      log.error("Error happened when get Paste value from object storage.", e);
+    } catch (AwsServiceException e) {
+      log.error("Error happened when get Paste value from object storage.", e);
+    } catch (SdkClientException e) {
+      log.error("Error happened when get Paste value from object storage.", e);
+    } catch (IOException e) {
+      log.error("Error happened when get Paste value from object storage.", e);
+    }
+    return value;
   }
 }
