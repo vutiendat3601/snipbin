@@ -17,7 +17,7 @@ spring:
     create-schemas: false
 
 application:
-  publicServer: http://localhost:8080
+  publicServerUrl: http://localhost:8080
 
 springdoc:
   api-docs:

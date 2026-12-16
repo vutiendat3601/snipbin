@@ -5,11 +5,14 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.io.vutiendat3601.snipbin.exception.ConflictException;
+import vn.io.vutiendat3601.snipbin.exception.PasteNotFoundException;
 import vn.io.vutiendat3601.snipbin.model.request.CreatePasteRequest;
 import vn.io.vutiendat3601.snipbin.model.response.CreatePasteResponse;
+import vn.io.vutiendat3601.snipbin.model.response.PasteResponse;
 import vn.io.vutiendat3601.snipbin.pastekey.PasteKeyProvider;
 
 @RequiredArgsConstructor
@@ -18,9 +21,10 @@ public class PasteService {
   private final PasteRepository pasteRepository;
   private final PasteKeyProvider pasteKeyProvider;
   private final PasteBodyStorage pasteBodyStorage;
+  private final StringRedisTemplate stringRedisTemplate;
 
-  @Value("${application.publicServer}")
-  private String publicServer;
+  @Value("${application.publicServerUrl}")
+  private String publicServerUrl;
 
   @Transactional
   public CreatePasteResponse createPaste(CreatePasteRequest createPasteRequest) {
@@ -47,7 +51,30 @@ public class PasteService {
     // Save paste body
     pasteBodyStorage.save(bodyObjectKey, createPasteRequest.body());
 
-    var url = publicServer + "/pastes/" + key;
-    return new CreatePasteResponse(paste.getKey(), url, paste.getExpiresAt());
+    var url = getUrl(key);
+    var rawUrll = getRawUrl(key);
+    return new CreatePasteResponse(paste.getKey(), url, rawUrll, paste.getExpiresAt());
   }
+
+  public PasteResponse getPaste(String key) {
+    var paste =
+        pasteRepository
+            .findByKey(key)
+            .orElseThrow(
+                () -> new PasteNotFoundException("Paste not found [key=%s]".formatted(key)));
+    var url = getUrl(key);
+    var rawUrl = getRawUrl(key);
+    return new PasteResponse(key, url, rawUrl, paste.getExpiresAt());
+  }
+
+  /* #: Helper */
+  private String getUrl(String key) {
+    return publicServerUrl + "/pastes/" + key;
+  }
+
+  private String getRawUrl(String key) {
+    return publicServerUrl + "/raw/" + key;
+  }
+
+  /* # Helper */
 }

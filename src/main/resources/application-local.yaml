@@ -11,3 +11,4 @@ spring:
 application:
   objectStorage:
     s3Bucket: vutiendat3601-snipbin
+  publicServerUrl: http://localhost:8080

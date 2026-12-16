@@ -14,4 +14,10 @@ public class DefaultExceptionHandler {
     log.error("Handled ConflictException: {}", e.getMessage());
     return ResponseEntity.status(HttpStatus.CONFLICT).build();
   }
+
+  @ExceptionHandler({PasteNotFoundException.class})
+  public ResponseEntity<?> handleNotFoundException(RuntimeException e) {
+    log.error("Handled [NotFoundException]: {}", e.getMessage());
+    return ResponseEntity.notFound().build();
+  }
 }
