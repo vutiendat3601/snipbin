@@ -3,11 +3,28 @@ spring:
     url: jdbc:postgresql://localhost:5432/snipbin
     username: snipbin
     password: snipbin
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        "[format_sql]": true
   data:
     redis:
       host: localhost
       port: 6379
-
+  flyway:
+    baselineOnMigrate: true
+    schemas: 
+      - public
+      - snipbin
+    create-schemas: false
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
 application:
   objectStorage:
     s3Bucket: vutiendat3601-snipbin

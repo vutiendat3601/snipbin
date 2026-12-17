@@ -1,7 +1,12 @@
+extra["application.docker.image"] = "vutiendat3601/snipbin"
+extra["application.docker.tag"] = project.findProperty("application.docker.tag") ?: "latest"
+
 plugins {
 	java
 	id("org.springframework.boot") version "4.2.0"
 	id("io.spring.dependency-management") version "1.1.7"
+  id("com.google.cloud.tools.jib") version "3.5.6"
+  id("com.diffplug.spotless") version "8.10.2"
 }
 
 group = "vn.io.vutiendat3601"
@@ -50,4 +55,34 @@ dependencies {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+}
+
+jib {
+  from {
+    image = "bellsoft/liberica-openjdk-debian:25"
+    platforms {
+      platform {
+        architecture = "amd64"
+        os = "linux"
+      }
+      platform {
+        architecture = "arm64"
+        os = "linux"
+      }
+    }
+  }
+  to {
+    image = extra["application.docker.image"] as String
+    tags = setOf("${project.version}", "latest", extra["application.docker.tag"] as String)
+  }
+  container {
+    jvmFlags = listOf("-Xms512m", "-Xmx1024m")
+    environment = mapOf("VERSION" to "${project.version}")
+  }
+}
+
+spotless {
+  java {
+    googleJavaFormat()
+  }
 }
