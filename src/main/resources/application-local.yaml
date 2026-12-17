@@ -26,7 +26,13 @@ springdoc:
   swagger-ui:
     enabled: true
 application:
-  objectStorage:
-    s3Bucket: vutiendat3601-snipbin
   publicServerUrl: http://localhost:8080
-  cdnServerUrl: http://localhost:9000
+  objectStorage:
+    s3:
+      url: http://localhost:4566
+      bucket: vutiendat3601-snipbin
+      accessKeyId: test
+      secretAccessKey: test
+  cdn:
+    publicServerUrl: http://localhost:9000
+    varnishServerUrl: http://localhost:9000

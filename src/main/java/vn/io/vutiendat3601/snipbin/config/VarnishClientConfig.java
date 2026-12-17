@@ -7,11 +7,11 @@ import org.springframework.web.client.RestClient;
 
 @Configuration
 public class VarnishClientConfig {
-  @Value("${application.cdnServerUrl}")
-  private String cdnServerUrl;
+  @Value("${application.cdn.varnishServerUrl}")
+  private String varnishServerUrl;
 
   @Bean
   RestClient varnishClient() {
-    return RestClient.builder().baseUrl(cdnServerUrl).build();
+    return RestClient.builder().baseUrl(varnishServerUrl).build();
   }
 }

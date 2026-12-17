@@ -35,8 +35,8 @@ public class PasteService {
   @Value("${application.publicServerUrl}")
   private String publicServerUrl;
 
-  @Value("${application.cdnServerUrl}")
-  private String cdnServerUrl;
+  @Value("${application.cdn.publicServerUrl}")
+  private String cdnPublicServerUrl;
 
   public PasteResponse getPaste(String key) {
     var cacheKey = "paste:" + key;
@@ -134,7 +134,7 @@ public class PasteService {
   }
 
   private String getRawUrl(String key) {
-    return cdnServerUrl + "/pastes/" + key;
+    return cdnPublicServerUrl + "/pastes/" + key;
   }
 
   /* # Helper */

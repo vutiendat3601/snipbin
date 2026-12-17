@@ -11,13 +11,13 @@ import software.amazon.awssdk.services.s3.S3Client;
 
 @Configuration
 public class S3ClientConfig {
-  @Value("${application.objectStorage.s3Url}")
+  @Value("${application.objectStorage.s3.url}")
   private String s3Url;
 
-  @Value("${application.objectStorage.s3AccessKeyId}")
+  @Value("${application.objectStorage.s3.accessKeyId}")
   private String s3AccessKeyId;
 
-  @Value("${application.objectStorage.s3SecretAccessKey}")
+  @Value("${application.objectStorage.s3.secretAccessKey}")
   private String s3SecretAccessKey;
 
   @Bean
