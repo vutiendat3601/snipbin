@@ -30,15 +30,15 @@ public class PasteBodyStorage {
     var bodyObjectKey = "paste/" + pasteKey;
     if (ttlSeconds == null) {
       bodyObjectKey = "paste/ttl-none/" + pasteKey;
-    } else if (ttlSeconds <= 3_600) { // 1 hour
+    } else if (ttlSeconds <= PasteTtl.TTL_1_HOUR.getSeconds()) {
       bodyObjectKey = "paste/ttl-1hour/" + pasteKey;
-    } else if (ttlSeconds <= 86_400) { // 1 day
+    } else if (ttlSeconds <= PasteTtl.TTL_1_DAY.getSeconds()) {
       bodyObjectKey = "paste/ttl-1day/" + pasteKey;
-    } else if (ttlSeconds <= 2_592_000) { // 1 month
+    } else if (ttlSeconds <= PasteTtl.TTL_1_MONTH.getSeconds()) {
       bodyObjectKey = "paste/ttl-1month/" + pasteKey;
-    } else if (ttlSeconds <= 7_776_000) { // 1 quater
+    } else if (ttlSeconds <= PasteTtl.TTL_1_QUATER.getSeconds()) {
       bodyObjectKey = "paste/ttl-1quater/" + pasteKey;
-    } else if (ttlSeconds <= 31_104_000) { // 1 year
+    } else if (ttlSeconds <= PasteTtl.TTL_1_YEAR.getSeconds()) {
       bodyObjectKey = "paste/ttl-1year/" + pasteKey;
     }
     log.debug("Resolved body object key [bodyObjectKey={}]", bodyObjectKey);
