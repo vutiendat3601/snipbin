@@ -31,6 +31,33 @@ public class PasteService {
   @Value("${application.cdnServerUrl}")
   private String cdnServerUrl;
 
+  public PasteResponse getPaste(String key) {
+    var paste =
+        pasteRepository
+            .findById(key)
+            .orElseThrow(
+                () -> new PasteNotFoundException("Paste not found [key=%s]".formatted(key)));
+    var url = getUrl(key);
+    var rawUrl = getRawUrl(key);
+    return new PasteResponse(key, url, rawUrl, paste.getExpiresAt());
+  }
+
+  public RawPaste getRawPaste(String key) {
+    var paste =
+        pasteRepository
+            .findById(key)
+            .orElseThrow(
+                () -> new PasteNotFoundException("Paste not found [key=%s]".formatted(key)));
+    var value = pasteBodyStorage.getValue(paste.getBodyObjectKey());
+    var now = Instant.now();
+    var ttlSeconds = Duration.between(now, paste.getExpiresAt()).toSeconds();
+    if (ttlSeconds <= 0) {
+      throw new PasteNotFoundException("Paste not found [key=%s]".formatted(key));
+    }
+
+    return new RawPaste(key, value, paste.getExpiresAt(), ttlSeconds);
+  }
+
   @Transactional
   public CreatePasteResponse createPaste(CreatePasteRequest createPasteRequest) {
     // Save paste metadata
@@ -61,31 +88,12 @@ public class PasteService {
     return new CreatePasteResponse(paste.getKey(), url, rawUrll, paste.getExpiresAt());
   }
 
-  public PasteResponse getPaste(String key) {
-    var paste =
-        pasteRepository
-            .findByKey(key)
-            .orElseThrow(
-                () -> new PasteNotFoundException("Paste not found [key=%s]".formatted(key)));
-    var url = getUrl(key);
-    var rawUrl = getRawUrl(key);
-    return new PasteResponse(key, url, rawUrl, paste.getExpiresAt());
-  }
-
-  public RawPaste getRawPaste(String key) {
-    var paste =
-        pasteRepository
-            .findByKey(key)
-            .orElseThrow(
-                () -> new PasteNotFoundException("Paste not found [key=%s]".formatted(key)));
-    var value = pasteBodyStorage.getValue(paste.getBodyObjectKey());
-    var now = Instant.now();
-    var ttlSeconds = Duration.between(now, paste.getExpiresAt()).toSeconds();
-    if (ttlSeconds <= 0) {
-      throw new PasteNotFoundException("Paste not found [key=%s]".formatted(key));
-    }
-
-    return new RawPaste(key, value, paste.getExpiresAt(), ttlSeconds);
+  @Transactional
+  public void deletePaste(String key) {
+    pasteRepository
+        .findById(key)
+        .orElseThrow(() -> new PasteNotFoundException("Paste not found [key=%s]".formatted(key)));
+    pasteRepository.deleteById(key);
   }
 
   /* #: Helper */

@@ -1,6 +1,5 @@
 package vn.io.vutiendat3601.snipbin.paste;
 
-import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -16,6 +15,4 @@ public interface PasteRepository extends JpaRepository<Paste, String> {
           """,
       nativeQuery = true)
   int insert(@Param("paste") Paste paste);
-
-  Optional<Paste> findByKey(String key);
 }
