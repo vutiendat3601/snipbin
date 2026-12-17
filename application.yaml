@@ -18,6 +18,7 @@ spring:
 
 application:
   publicServerUrl: http://localhost:8080
+  cdnServerUrl: http://localhost:9000
 
 springdoc:
   api-docs:

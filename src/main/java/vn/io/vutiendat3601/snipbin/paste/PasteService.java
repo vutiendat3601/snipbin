@@ -4,11 +4,14 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClient;
 import vn.io.vutiendat3601.snipbin.exception.ConflictException;
 import vn.io.vutiendat3601.snipbin.exception.PasteNotFoundException;
 import vn.io.vutiendat3601.snipbin.model.RawPaste;
@@ -24,6 +27,9 @@ public class PasteService {
   private final PasteKeyProvider pasteKeyProvider;
   private final PasteBodyStorage pasteBodyStorage;
   private final StringRedisTemplate stringRedisTemplate;
+
+  @Qualifier("varnishClient")
+  private final RestClient varnishClient;
 
   @Value("${application.publicServerUrl}")
   private String publicServerUrl;
@@ -94,6 +100,8 @@ public class PasteService {
         .findById(key)
         .orElseThrow(() -> new PasteNotFoundException("Paste not found [key=%s]".formatted(key)));
     pasteRepository.deleteById(key);
+    final var METHOD_PURGE = HttpMethod.valueOf("PURGE");
+    varnishClient.method(METHOD_PURGE).uri("/pastes/{key}", key).retrieve().toBodilessEntity();
   }
 
   /* #: Helper */

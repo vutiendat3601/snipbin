@@ -12,4 +12,4 @@ application:
   objectStorage:
     s3Bucket: vutiendat3601-snipbin
   publicServerUrl: http://localhost:8080
-  cdnServerUrl: http://localhost/cdn
+  cdnServerUrl: http://localhost:9000

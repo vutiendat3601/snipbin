@@ -1,4 +1,15 @@
 services:
+  varnish:
+    image: varnish:9.0.5
+    ports:
+      - "9000:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./docker/default.vcl:/etc/varnish/default.vcl:ro
+      - varnish:/var/lib/varnish
+    command: ["-F", "-f", "/etc/varnish/default.vcl", "-s", "file,/var/lib/varnish/varnish_storage.bin,2G"]
+
   nginx:
     image: "nginx:1.30.9-trixie-perl"
     ports:
@@ -49,4 +60,5 @@ networks:
   default:
     name: snipbin-net
 volumes:
+  varnish:
   localstack:
